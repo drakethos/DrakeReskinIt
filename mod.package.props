@@ -10,10 +10,11 @@
     <ModInfoClass>ReskinItPlugin</ModInfoClass>
     <Description>Reskin items: new inventory icon, new equipped model (same kind of item) and custom colors, with presets. Shift + right-click an item, Reskin tab. Server admin/VIP rules, discovery and progression locks. Valheim 1.0 compatible.</Description>
     <WebsiteUrl>https://github.com/drakethos/DrakeReskinIt</WebsiteUrl>
+    <!-- DrakeModsLibs is compiled into this mod's DLL (DrakeModsLibs/Embed); players don't install DrakeModsLibs. -->
+    <EmbedDrakeModsLibs>true</EmbedDrakeModsLibs>
   </PropertyGroup>
   <ItemGroup>
     <ThunderstoreDependency Include="denikson-BepInExPack_Valheim-5.4.2351" />
     <ThunderstoreDependency Include="ValheimModding-Jotunn-2.30.2" />
-    <ThunderstoreDependency Include="DrakeMods-DrakeModsLibs-1.0.0-beta.1" />
   </ItemGroup>
 </Project>

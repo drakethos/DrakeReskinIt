@@ -14,7 +14,8 @@ namespace DrakesReskinIt;
 
 [BepInPlugin(GUID, ModName, Version)]
 [BepInDependency(Main.ModGuid)]
-[BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.HardDependency)]
+// DrakeModsLibs is compiled into this mod. Soft: loads the Libs settings plugin (and an old standalone Libs) first.
+[BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
 public partial class ReskinItPlugin : BaseUnityPlugin
 {
@@ -30,6 +31,7 @@ public partial class ReskinItPlugin : BaseUnityPlugin
 
     void Awake()
     {
+        DrakeModsLibs.DrakeLibs.Attach(this);
         Log = Logger;
         ReskinItConfig.Bind(Config, Logger);
         CustomizeLibsAPI.RegisterEditValidator(CustomizeOperation.ReskinIcon, (item, player) => CanReskin(item, player, ReskinItConfig.EnableIcon));
@@ -39,11 +41,20 @@ public partial class ReskinItPlugin : BaseUnityPlugin
         RegisterTab();
         _harmony.PatchAll();
         Logger.LogInfo($"{ModName} {Version} loaded.");
+#if DEBUG
+        Testing.ReloadProbe.OnAwake(this, Logger);
+#endif
     }
 
     void Update() => Picker.Tick();
 
-    void OnDestroy() => _harmony.UnpatchSelf();
+    void OnDestroy()
+    {
+#if DEBUG
+        Testing.ReloadProbe.OnDestroy(Logger);
+#endif
+        _harmony.UnpatchSelf();
+    }
 
     internal static bool IsInLocalInventory(ItemDrop.ItemData? item)
     {
