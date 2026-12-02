@@ -32,6 +32,7 @@ public partial class ReskinItPlugin : BaseUnityPlugin
     void Awake()
     {
         DrakeModsLibs.DrakeLibs.Attach(this);
+        DrakeModsLibs.DrakeLibs.Use(DrakeModsLibs.LibsFeature.ItemLook | DrakeModsLibs.LibsFeature.Stacks | DrakeModsLibs.LibsFeature.InventoryMenu | DrakeModsLibs.LibsFeature.Discovery);
         Log = Logger;
         ReskinItConfig.Bind(Config, Logger);
         CustomizeLibsAPI.RegisterEditValidator(CustomizeOperation.ReskinIcon, (item, player) => CanReskin(item, player, ReskinItConfig.EnableIcon));
