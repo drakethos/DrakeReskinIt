@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Glow and Shine sliders** (model color popover): light an equipped weapon, tool, shield or armor in its color, and make it metallic and glossy. Kept on the item, shown to other players, saved in presets and share codes, cleared by Reset. Worn items only for now (not on the ground or on stands). Needs the next DrakeModsLibs (`GetModelFx` / `SetModelFx`).
 - **Share a look:** *Copy code* puts the look in the preview on your clipboard as a short `RSK1:` code; *Paste code* imports one a friend sent as a preset. Icons and models that you or the server haven't unlocked are skipped when loaded, like any preset.
 - **Favorites, Recent, Sort, Random:** star a look (the *Favorite* button, or right-click a tile) and it floats to the top with a star; the *Favorites* and *Recent* filters list your stars and your last 24 applied looks; a Sort menu (category, name, unlocked first); *Random* picks any unlocked look in view. Saved on this PC in `DrakesReskinIt.favorites.txt`.
 - **Icon.** Same brass frame as the other mods: DrakeMods, rainbow Reskin, the portrait, leather to the red troll hide (skin and face stay as painted), and the two lines under them. Version stays 1.0.0-beta.2 until the next release.

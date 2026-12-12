@@ -23,6 +23,7 @@ Part of the **DrakeMods** suite. Works on its own with **DrakeModsLibs**, and sh
 - **New icon:** give any item the icon of another game item. A stone axe can wear the bronze axe icon, a fish can look like a trophy, and so on.
 - **New model:** make an equipped weapon, tool, shield or armor piece look like another item **of the same kind** (a hoe that looks like a hammer, a wooden shield that looks like a banded one). Other players see it too.
 - **Colors:** tint the icon, the equipped model, or both, with a full color picker.
+- **Glow and Shine:** sliders under the model color: light an equipped item in its color, or make it metallic and glossy.
 - **Presets:** save a look (icon + model + colors) under a name and load it onto any item, on any character or server.
 - **Share codes:** copy a look as a short code and paste a friend's to import it as a preset.
 - **Favorites, Recent, Sort and Random** make the big look grid quick to browse.

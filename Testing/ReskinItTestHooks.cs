@@ -106,8 +106,9 @@ internal static class ReskinItTestHooks
     {
         var iconTint = S(args, "iconTint");
         var modelTint = S(args, "modelTint");
+        var fx = args.ContainsKey("glow") || args.ContainsKey("shine");
         return ReskinApply.TryApply(Item(args), P, Entry(S(args, "icon")), Entry(S(args, "model")),
-            iconTint.Length > 0, Tint(iconTint), modelTint.Length > 0, Tint(modelTint)) ?? "";
+            iconTint.Length > 0, Tint(iconTint), modelTint.Length > 0, Tint(modelTint), fx, I(args, "glow"), I(args, "shine")) ?? "";
     }
 
     [TestHook("reskin.reset")]
@@ -127,6 +128,39 @@ internal static class ReskinItTestHooks
     [TestHook("reskin.iconTint")]
     static string IconTint(Dictionary<string, object?> args) =>
         CustomizeLibsAPI.GetIconTint(Item(args)) is { } c ? "#" + ColorUtility.ToHtmlStringRGB(c) : "";
+
+    /// <summary>The stored glow and shine steps: "glow,shine".</summary>
+    [TestHook("reskin.fx")]
+    static string Fx(Dictionary<string, object?> args)
+    {
+        CustomizeLibsAPI.GetModelFx(Item(args), out var g, out var sh);
+        return g + "," + sh;
+    }
+
+    /// <summary>Is the worn model really lit? "glow=N shine=M" read back from the renderers' property blocks
+    /// (emission peak scaled to steps of 0..15, metallic to steps), "none" when the model carries no look.</summary>
+    [TestHook("reskin.wornFx")]
+    static string WornFx(Dictionary<string, object?> args)
+    {
+        var vis = P.GetComponent<VisEquipment>() ?? throw new InvalidOperationException("no VisEquipment");
+        var slot = S(args, "slot", "right").ToLowerInvariant();
+        var instance = slot switch { "right" => "m_rightItemInstance", "left" => "m_leftItemInstance", "helmet" => "m_helmetItemInstance", _ => throw new InvalidOperationException("slot") };
+        if (AccessTools.Field(typeof(VisEquipment), instance)?.GetValue(vis) is not GameObject go || go == null)
+            return "nothing worn";
+        var block = new MaterialPropertyBlock();
+        float glow = 0, lift = 0;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            r.GetPropertyBlock(block);
+            var m = r.sharedMaterial;
+            if (block.isEmpty || m == null)
+                continue;
+            if (m.HasProperty("_EmissionColor")) { var e = block.GetColor("_EmissionColor"); glow = Mathf.Max(glow, e.r, e.g, e.b); }
+            if (m.HasProperty("_Metallic")) lift = Mathf.Max(lift, block.GetFloat("_Metallic") - m.GetFloat("_Metallic"));
+        }
+
+        return $"glow={Mathf.RoundToInt(glow / 3f * 15f)} shine={Mathf.Max(0f, lift).ToString("0.00", CultureInfo.InvariantCulture)}";
+    }
 
     [TestHook("reskin.modelTint")]
     static string ModelTint(Dictionary<string, object?> args) =>
@@ -311,6 +345,20 @@ internal static class ReskinItTestHooks
     static string RoundTrip(Dictionary<string, object?> args) =>
         DecodeCode(new Dictionary<string, object?> { ["code"] = EncodeCode(args) });
 
+    /// <summary>The Glow and Shine sliders in the window.</summary>
+    [TestHook("reskin.setFx")]
+    static bool SetFxHook(Dictionary<string, object?> args)
+    {
+        AccessTools.Method(typeof(ToolkitLookPicker), "SetFx").Invoke(Window(), new object[] { I(args, "glow"), I(args, "shine") });
+        return true;
+    }
+
+    /// <summary>Encode then decode: "title|glow|shine".</summary>
+    [TestHook("reskin.roundTripFx")]
+    static string RoundTripFx(Dictionary<string, object?> args) =>
+        ReskinPresets.TryDecode(ReskinPresets.Encode(new ReskinPreset { Name = S(args, "title", "Fx"), IconRef = S(args, "icon", ""), Glow = I(args, "glow"), Shine = I(args, "shine") }), out var p)
+            ? $"{p.Name}|{p.Glow}|{p.Shine}" : "invalid";
+
     /// <summary>Star or unstar the look currently picked in the window (the Favorite button).</summary>
     [TestHook("reskin.toggleFavorite")]
     static bool ToggleFavoriteHook()
@@ -479,6 +527,46 @@ internal static class ReskinItTestHooks
         }
 
         return string.Join(" | ", lines.Take(6));
+    }
+
+    /// <summary>SPIKE (glow / metallic / shine): what the worn model's shaders offer, and whether a property block can drive them.
+    /// args slot (right|left|helmet), apply (true to set emission, metallic and smoothness through a property block).
+    /// Returns one line per distinct shader: "shader | _EmissionColor _Metallic _Glossiness _Smoothness | _EMISSION keyword | readback".</summary>
+    [TestHook("reskin.fxProbe")]
+    static string FxProbe(Dictionary<string, object?> args)
+    {
+        var vis = P.GetComponent<VisEquipment>() ?? throw new InvalidOperationException("no VisEquipment");
+        var slot = S(args, "slot", "right").ToLowerInvariant();
+        var instance = slot switch { "right" => "m_rightItemInstance", "left" => "m_leftItemInstance", "helmet" => "m_helmetItemInstance", _ => throw new InvalidOperationException("slot") };
+        if (AccessTools.Field(typeof(VisEquipment), instance)?.GetValue(vis) is not GameObject go || go == null)
+            return "nothing worn";
+        var apply = S(args, "apply", "false") == "True" || S(args, "apply", "false").Equals("true", StringComparison.OrdinalIgnoreCase);
+        var ids = new[] { "_EmissionColor", "_Metallic", "_Glossiness", "_Smoothness" }.Select(Shader.PropertyToID).ToArray();
+        var seen = new HashSet<string>();
+        var lines = new List<string>();
+        var block = new MaterialPropertyBlock();
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            var m = r.sharedMaterial;
+            if (m == null || !seen.Add(m.shader.name))
+                continue;
+            var has = string.Join(" ", new[] { "_EmissionColor", "_Metallic", "_Glossiness", "_Smoothness" }.Select(n => n + "=" + (m.HasProperty(n) ? "Y" : "n")));
+            var line = $"{m.shader.name} | {has} | _EMISSION={(m.IsKeywordEnabled("_EMISSION") ? "on" : "off")}";
+            if (apply)
+            {
+                r.GetPropertyBlock(block);
+                block.SetColor(ids[0], new Color(3f, 1.2f, 0.2f, 1f));
+                block.SetFloat(ids[1], 1f);
+                block.SetFloat(ids[2], 1f);
+                block.SetFloat(ids[3], 1f);
+                r.SetPropertyBlock(block);
+                r.GetPropertyBlock(block);
+                line += $" | readback emission={block.GetColor(ids[0])} metallic={block.GetFloat(ids[1])}";
+            }
+            lines.Add(line);
+        }
+
+        return string.Join("\n", lines);
     }
 
     /// <summary>The colour the worn model in a slot is drawn with (renderer _Color), "" when not tinted.</summary>

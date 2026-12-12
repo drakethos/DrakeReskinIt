@@ -1,0 +1,90 @@
+{
+  "name": "R-S1 SPIKE glow / metallic / shine: what the shaders offer and whether a property block drives them",
+  "description": "",
+  "steps": [
+    {
+      "do": "craft",
+      "prefab": "SwordIron"
+    },
+    {
+      "do": "craft",
+      "prefab": "HelmetBronze"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.equip",
+      "args": {
+        "prefab": "SwordIron"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.equip",
+      "args": {
+        "prefab": "HelmetBronze"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fxProbe",
+      "args": {
+        "slot": "right"
+      },
+      "contains": "|",
+      "label": "iron sword shaders before"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fxProbe",
+      "args": {
+        "slot": "helmet"
+      },
+      "contains": "|",
+      "label": "bronze helmet shaders before"
+    },
+    {
+      "do": "screenshot",
+      "name": "fx-before"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fxProbe",
+      "args": {
+        "slot": "right",
+        "apply": "true"
+      },
+      "contains": "readback",
+      "label": "iron sword after the property block"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fxProbe",
+      "args": {
+        "slot": "helmet",
+        "apply": "true"
+      },
+      "contains": "readback",
+      "label": "bronze helmet after the property block"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "screenshot",
+      "name": "fx-after"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

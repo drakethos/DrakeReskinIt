@@ -17,6 +17,7 @@ internal sealed class ReskinPreset
     public string? ModelRef;
     public Color? IconTint;
     public Color? ModelTint;
+    public int Glow, Shine; // 0..15 each, model only
 }
 
 /// <summary>
@@ -57,7 +58,8 @@ internal static class ReskinPresets
     /// <summary>A short text code for a look, to paste into chat or a note. Colors and icon/model refs only.</summary>
     public static string Encode(ReskinPreset p) => CodePrefix + Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join("\t",
         Clean(p.Name), p.IconRef ?? "", p.ModelRef ?? "",
-        ItemLookService.FormatColor(p.IconTint) ?? "", ItemLookService.FormatColor(p.ModelTint) ?? "")));
+        ItemLookService.FormatColor(p.IconTint) ?? "", ItemLookService.FormatColor(p.ModelTint) ?? "",
+        p.Glow.ToString(), p.Shine.ToString())));
 
     /// <summary>Reads a code made by <see cref="Encode"/>. Anything else (wrong text, damaged, too long) returns false.</summary>
     public static bool TryDecode(string? text, out ReskinPreset preset)
@@ -78,14 +80,18 @@ internal static class ReskinPresets
                 ModelRef = Ref(Field(f, 2)),
                 IconTint = ItemLookService.ParseColor(Field(f, 3)),
                 ModelTint = ItemLookService.ParseColor(Field(f, 4)),
+                Glow = Step(Field(f, 5)),
+                Shine = Step(Field(f, 6)),
             };
-            return preset.IconRef != null || preset.ModelRef != null || preset.IconTint != null || preset.ModelTint != null;
+            return preset.IconRef != null || preset.ModelRef != null || preset.IconTint != null || preset.ModelTint != null || preset.Glow > 0 || preset.Shine > 0;
         }
         catch (FormatException)
         {
             return false;
         }
     }
+
+    static int Step(string? v) => int.TryParse(v, out var n) ? Mathf.Clamp(n, 0, ItemLookService.FxSteps) : 0;
 
     static string? Ref(string? r) => r != null && r.Length <= 80 ? r : null;
 
@@ -108,6 +114,8 @@ internal static class ReskinPresets
                     ModelRef = Field(f, 2),
                     IconTint = ItemLookService.ParseColor(Field(f, 3)),
                     ModelTint = ItemLookService.ParseColor(Field(f, 4)),
+                    Glow = Step(Field(f, 5)),
+                    Shine = Step(Field(f, 6)),
                 });
             }
         }
@@ -122,10 +130,11 @@ internal static class ReskinPresets
     {
         try
         {
-            var lines = new List<string> { "# DrakesReskinIt presets: name<TAB>icon<TAB>model<TAB>icon color<TAB>model color" };
+            var lines = new List<string> { "# DrakesReskinIt presets: name<TAB>icon<TAB>model<TAB>icon color<TAB>model color<TAB>glow<TAB>shine" };
             lines.AddRange(list.Select(p => string.Join("\t",
                 Clean(p.Name), p.IconRef ?? "", p.ModelRef ?? "",
-                ItemLookService.FormatColor(p.IconTint) ?? "", ItemLookService.FormatColor(p.ModelTint) ?? "")));
+                ItemLookService.FormatColor(p.IconTint) ?? "", ItemLookService.FormatColor(p.ModelTint) ?? "",
+        p.Glow.ToString(), p.Shine.ToString())));
             File.WriteAllLines(FilePath, lines);
         }
         catch (Exception ex)

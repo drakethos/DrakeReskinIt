@@ -1,0 +1,137 @@
+{
+  "name": "R-30 glow and shine: stored, drawn on the worn model, reset, and carried in presets and codes",
+  "description": "",
+  "steps": [
+    {
+      "do": "craft",
+      "prefab": "Club"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.equip",
+      "args": {
+        "prefab": "Club"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "reskin.wornFx",
+      "args": {
+        "slot": "right"
+      },
+      "expect": "glow=0 shine=0.00",
+      "label": "no look: the model is untouched"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "Club",
+        "glow": 15,
+        "shine": 8
+      },
+      "expect": "",
+      "label": "glow and shine applied"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fx",
+      "args": {
+        "prefab": "Club"
+      },
+      "expect": "15,8",
+      "label": "stored"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.wornFx",
+      "args": {
+        "slot": "right"
+      },
+      "contains": "glow=15",
+      "notContains": "shine=0.00",
+      "label": "the worn model is lit"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "Club",
+        "glow": 6,
+        "shine": 0
+      },
+      "expect": "",
+      "label": "dimmer glow, no shine"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "reskin.wornFx",
+      "args": {
+        "slot": "right"
+      },
+      "expect": "glow=6 shine=0.00",
+      "label": "the glow follows and the shine is gone"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.reset",
+      "args": {
+        "prefab": "Club"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "reskin.fx",
+      "args": {
+        "prefab": "Club"
+      },
+      "expect": "0,0",
+      "label": "reset clears it"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.wornFx",
+      "args": {
+        "slot": "right"
+      },
+      "expect": "glow=0 shine=0.00",
+      "label": "and the model goes back to normal"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.roundTripFx",
+      "args": {
+        "title": "Fx",
+        "icon": "AxeFlint",
+        "glow": 9,
+        "shine": 4
+      },
+      "expect": "Fx|9|4",
+      "label": "a share code carries glow and shine"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

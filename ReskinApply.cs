@@ -16,9 +16,10 @@ internal static class ReskinApply
     /// <summary>Null when applied, otherwise the message the player sees. Nothing changes (or is paid) when it fails.</summary>
     public static string? TryApply(ItemDrop.ItemData item, Player player,
         IconCatalogEntry? icon, IconCatalogEntry? model,
-        bool iconTintDirty, Color? iconTint, bool modelTintDirty, Color? modelTint)
+        bool iconTintDirty, Color? iconTint, bool modelTintDirty, Color? modelTint,
+        bool fxDirty = false, int glow = 0, int shine = 0)
     {
-        if (icon == null && model == null && !iconTintDirty && !modelTintDirty)
+        if (icon == null && model == null && !iconTintDirty && !modelTintDirty && !fxDirty)
             return "Pick an icon, model or color first";
 
         var unlocks = ReskinUnlocks.Begin(player);
@@ -40,7 +41,7 @@ internal static class ReskinApply
                 return locked;
         }
 
-        if ((iconTintDirty || modelTintDirty) && !CustomizeLibsAPI.CanRecolor(item, player))
+        if ((iconTintDirty || modelTintDirty || fxDirty) && !CustomizeLibsAPI.CanRecolor(item, player))
             return "Colors are turned off for this item";
 
         if (!ReskinCost.TryPay(player, out var error))
@@ -50,6 +51,7 @@ internal static class ReskinApply
         if (model != null) CustomizeLibsAPI.SetModelOverride(item, model.SourceRef);
         if (iconTintDirty) CustomizeLibsAPI.SetIconTint(item, iconTint);
         if (modelTintDirty) CustomizeLibsAPI.SetModelTint(item, modelTint);
+        if (fxDirty) CustomizeLibsAPI.SetModelFx(item, glow, shine);
         RefreshEquipment(item, player);
         return null;
     }
@@ -63,6 +65,7 @@ internal static class ReskinApply
         {
             CustomizeLibsAPI.SetIconTint(item, null);
             CustomizeLibsAPI.SetModelTint(item, null);
+            CustomizeLibsAPI.SetModelFx(item, 0, 0);
         }
 
         RefreshEquipment(item, player);

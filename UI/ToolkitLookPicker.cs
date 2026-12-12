@@ -67,6 +67,8 @@ internal sealed class ToolkitLookPicker
     readonly UkPopover _colorPopover;
     readonly UkColorPicker _colorPicker;
     readonly UkSlider _boost;
+    readonly UkSlider _glowSlider, _shineSlider;
+    readonly VisualElement _fxHost;
     readonly VisualElement _boostHost;
     readonly Dictionary<string, Button> _filterButtons = new();
     readonly List<Cell> _cells = new();
@@ -77,6 +79,8 @@ internal sealed class ToolkitLookPicker
     IconCatalogEntry? _pendingIcon, _pendingModel;
     Color? _pendingIconTint, _pendingModelTint;
     bool _iconTintDirty, _modelTintDirty;
+    bool _fxDirty;
+    int _pendingGlow, _pendingShine;
     bool _colorForModel;
     Color _tintBase = Color.white; // colour picker value; the model tint is base x boost
     float _tintBoost = 1f;
@@ -87,7 +91,7 @@ internal sealed class ToolkitLookPicker
 
     public bool IsOpen => _window.IsOpen;
 
-    bool HasPending => _pendingIcon != null || _pendingModel != null || _iconTintDirty || _modelTintDirty;
+    bool HasPending => _pendingIcon != null || _pendingModel != null || _iconTintDirty || _modelTintDirty || _fxDirty;
     bool CanIcon => CustomizeLibsAPI.CanReskinIcon(_item, Player.m_localPlayer);
     bool CanModel => CustomizeLibsAPI.CanReskinModel(_item, Player.m_localPlayer);
     bool CanColor => CustomizeLibsAPI.CanRecolor(_item, Player.m_localPlayer);
@@ -242,6 +246,17 @@ internal sealed class ToolkitLookPicker
         _boost.Changed = SetBoost;
         _boostHost.Add(_boost.Root);
         _colorPopover.Content.Add(_boostHost);
+
+        // Glow and shine: model only, steps 0..15.
+        _fxHost = new VisualElement().Column();
+        _fxHost.style.marginTop = 8;
+        _glowSlider = new UkSlider("Glow", 0f, ItemLookService.FxSteps, 0f, v => Mathf.RoundToInt(v / ItemLookService.FxSteps * 100f) + "%");
+        _glowSlider.Changed = v => SetFx(Mathf.RoundToInt(v), _pendingShine);
+        _fxHost.Add(_glowSlider.Root);
+        _shineSlider = new UkSlider("Shine", 0f, ItemLookService.FxSteps, 0f, v => Mathf.RoundToInt(v / ItemLookService.FxSteps * 100f) + "%");
+        _shineSlider.Changed = v => SetFx(_pendingGlow, Mathf.RoundToInt(v));
+        _fxHost.Add(_shineSlider.Root);
+        _colorPopover.Content.Add(_fxHost);
         var noColor = UkControls.MakeButton("No color", () => SetPendingTint(_colorForModel, Color.white), UkButtonKind.Secondary);
         noColor.style.marginTop = 12;
         _colorPopover.Content.Add(noColor);
@@ -436,9 +451,29 @@ internal sealed class ToolkitLookPicker
         _tintBase = new Color(current.r / _tintBoost, current.g / _tintBoost, current.b / _tintBoost, 1f);
         _colorPicker.SetColor(UkColorPicker.ToHex(_tintBase));
         _boostHost.Show(model);
+        _fxHost.Show(model);
         if (model)
+        {
             _boost.SetValueWithoutNotify(_tintBoost);
+            EffectiveFx(out _pendingGlow, out _pendingShine);
+            _glowSlider.SetValueWithoutNotify(_pendingGlow);
+            _shineSlider.SetValueWithoutNotify(_pendingShine);
+        }
         _colorPopover.Toggle(model ? _modelColorButton : _iconColorButton);
+    }
+
+    void SetFx(int glow, int shine)
+    {
+        _pendingGlow = glow;
+        _pendingShine = shine;
+        _fxDirty = true;
+        RefreshPreview();
+    }
+
+    void EffectiveFx(out int glow, out int shine)
+    {
+        if (_fxDirty) { glow = _pendingGlow; shine = _pendingShine; }
+        else CustomizeLibsAPI.GetModelFx(_item, out glow, out shine);
     }
 
     void SetBoost(float boost)
@@ -478,7 +513,7 @@ internal sealed class ToolkitLookPicker
         }
 
         var error = ReskinApply.TryApply(_item, player, _pendingIcon, _pendingModel,
-            _iconTintDirty, _pendingIconTint, _modelTintDirty, _pendingModelTint);
+            _iconTintDirty, _pendingIconTint, _modelTintDirty, _pendingModelTint, _fxDirty, _pendingGlow, _pendingShine);
         if (error != null)
         {
             Say(error);
@@ -553,6 +588,9 @@ internal sealed class ToolkitLookPicker
             _pendingIconTint = preset.IconTint;
             _pendingModelTint = ItemLookService.IsEquippable(_item) ? preset.ModelTint : null;
             _iconTintDirty = _modelTintDirty = true;
+            _fxDirty = true;
+            _pendingGlow = ItemLookService.IsEquippable(_item) ? preset.Glow : 0;
+            _pendingShine = ItemLookService.IsEquippable(_item) ? preset.Shine : 0;
         }
         else if (preset.IconTint != null || preset.ModelTint != null)
         {
@@ -590,7 +628,15 @@ internal sealed class ToolkitLookPicker
         ModelRef = _pendingModel?.SourceRef ?? CustomizeLibsAPI.GetModelOverride(_item!),
         IconTint = EffectiveIconTint(),
         ModelTint = EffectiveModelTint(),
+        Glow = FxNow().Glow,
+        Shine = FxNow().Shine,
     };
+
+    (int Glow, int Shine) FxNow()
+    {
+        EffectiveFx(out var g, out var s);
+        return (g, s);
+    }
 
     void CopyCode()
     {
@@ -677,6 +723,8 @@ internal sealed class ToolkitLookPicker
         _pendingIcon = _pendingModel = null;
         _pendingIconTint = _pendingModelTint = null;
         _iconTintDirty = _modelTintDirty = false;
+        _fxDirty = false;
+        _pendingGlow = _pendingShine = 0;
     }
 
     Color? EffectiveIconTint() => _iconTintDirty ? _pendingIconTint : CustomizeLibsAPI.GetIconTint(_item);
@@ -684,7 +732,13 @@ internal sealed class ToolkitLookPicker
 
     static bool HasAppliedLook(ItemDrop.ItemData item) =>
         CustomizeLibsAPI.HasIconOverride(item) || CustomizeLibsAPI.GetModelOverride(item) != null
-        || CustomizeLibsAPI.GetIconTint(item) != null || CustomizeLibsAPI.GetModelTint(item) != null;
+        || CustomizeLibsAPI.GetIconTint(item) != null || CustomizeLibsAPI.GetModelTint(item) != null || HasFx(item);
+
+    static bool HasFx(ItemDrop.ItemData item)
+    {
+        CustomizeLibsAPI.GetModelFx(item, out var g, out var s);
+        return g > 0 || s > 0;
+    }
 
     void RefreshEquipment()
     {

@@ -480,6 +480,52 @@ T('R-29', 'Recent, Sort, and the Copy / Paste code buttons', [
     H('deletePresetFile', True),
 ])
 
+T('R-S1', 'SPIKE glow / metallic / shine: what the shaders offer and whether a property block drives them', [
+    craft('SwordIron'),
+    craft('HelmetBronze'),
+    H('equip', True, prefab='SwordIron'),
+    H('equip', True, prefab='HelmetBronze'),
+    wait(0.8),
+    H('fxProbe', label='iron sword shaders before', contains='|', slot='right'),
+    H('fxProbe', label='bronze helmet shaders before', contains='|', slot='helmet'),
+    {'do': 'screenshot', 'name': 'fx-before'},
+    H('fxProbe', label='iron sword after the property block', contains='readback', slot='right', apply='true'),
+    H('fxProbe', label='bronze helmet after the property block', contains='readback', slot='helmet', apply='true'),
+    wait(0.5),
+    {'do': 'screenshot', 'name': 'fx-after'},
+])
+
+T('R-30', 'glow and shine: stored, drawn on the worn model, reset, and carried in presets and codes', [
+    craft('Club'),
+    H('equip', True, prefab='Club'),
+    wait(0.5),
+    H('wornFx', 'glow=0 shine=0.00', 'no look: the model is untouched', slot='right'),
+    H('apply', '', 'glow and shine applied', prefab='Club', glow=15, shine=8),
+    wait(0.5),
+    H('fx', '15,8', 'stored', prefab='Club'),
+    H('wornFx', label='the worn model is lit', contains='glow=15', notContains='shine=0.00', slot='right'),
+    H('apply', '', 'dimmer glow, no shine', prefab='Club', glow=6, shine=0),
+    wait(0.5),
+    H('wornFx', 'glow=6 shine=0.00', 'the glow follows and the shine is gone', slot='right'),
+    H('reset', True, prefab='Club'),
+    wait(0.5),
+    H('fx', '0,0', 'reset clears it', prefab='Club'),
+    H('wornFx', 'glow=0 shine=0.00', 'and the model goes back to normal', slot='right'),
+    H('roundTripFx', 'Fx|9|4', 'a share code carries glow and shine', title='Fx', icon='AxeFlint', glow=9, shine=4),
+])
+
+T('R-31', 'glow and shine sliders in the window: Apply stores them, Reset clears them', [
+    craft('AxeStone'),
+    *open_window(),
+    H('setFx', True, glow=9, shine=4),
+    {'do': 'click', 'button': 'Apply'}, wait(),
+    H('fx', '9,4', 'Apply stored glow and shine', prefab='AxeStone'),
+    {'do': 'click', 'button': 'Reset'}, wait(0.3),
+    {'do': 'click', 'button': 'Reset'}, wait(0.3),
+    H('fx', '0,0', 'Reset cleared them', prefab='AxeStone'),
+    *close_window(),
+])
+
 suite = {
     'name': 'DrakesReskinIt',
     'description': "Automated regression for Drake's ReskinIt: icons, models, colors, reset, feature switches, access, exclusions, discovery rules, "
