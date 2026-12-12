@@ -1,0 +1,222 @@
+{
+  "name": "R-29 Recent, Sort, and the Copy / Paste code buttons",
+  "description": "",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "reskin.clearFavorites",
+      "expect": true
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "itemClick",
+      "prefab": "AxeStone",
+      "index": 0,
+      "mods": "Shift"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "button": "Reskin"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowOpen",
+      "expect": true,
+      "label": "the Reskin window is open",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pick",
+      "args": {
+        "look": "AxeFlint"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pickColor",
+      "args": {
+        "target": "icon",
+        "hex": "#3366ff"
+      },
+      "expect": true
+    },
+    {
+      "do": "click",
+      "button": "Apply"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setFilter",
+      "args": {
+        "filter": "Recent"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.grid",
+      "contains": "visible=1",
+      "label": "Recent lists the look just applied"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.firstCell",
+      "expect": "AxeFlint",
+      "label": "and it is that one"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setFilter",
+      "args": {
+        "filter": "Same type"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setSort",
+      "args": {
+        "mode": "1"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.grid",
+      "notContains": "visible=0",
+      "label": "sorting by name keeps the same looks"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setSort",
+      "args": {
+        "mode": "2"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.grid",
+      "notContains": "visible=0",
+      "label": "sorting unlocked first keeps the same looks"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setSort",
+      "args": {
+        "mode": "0"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setClipboard",
+      "args": {
+        "text": "nothing to see"
+      },
+      "expect": true
+    },
+    {
+      "do": "click",
+      "button": "Copy code"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "reskin.clipboard",
+      "contains": "RSK1:",
+      "label": "Copy code puts a code on the clipboard"
+    },
+    {
+      "do": "click",
+      "button": "Paste code"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "type",
+      "field": "*",
+      "text": "Pasted Blue"
+    },
+    {
+      "do": "click",
+      "button": "Import"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "reskin.presets",
+      "contains": "Pasted Blue",
+      "label": "Paste code imports it as a preset"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setClipboard",
+      "args": {
+        "text": "not a code"
+      },
+      "expect": true
+    },
+    {
+      "do": "click",
+      "button": "Paste code"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "reskin.presets",
+      "notContains": "not a code",
+      "label": "a bad clipboard imports nothing new"
+    },
+    {
+      "do": "click",
+      "button": "Close"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "closeUi"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.deletePresetFile",
+      "expect": true
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

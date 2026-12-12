@@ -1,0 +1,61 @@
+{
+  "name": "R-27 share code: a look survives copy and paste, bad text is refused",
+  "description": "",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "reskin.decodeCode",
+      "args": {
+        "code": "RSK1:"
+      },
+      "expect": "invalid",
+      "label": "an empty code is refused"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.decodeCode",
+      "args": {
+        "code": "hello world"
+      },
+      "expect": "invalid",
+      "label": "plain text is refused"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.decodeCode",
+      "args": {
+        "code": "RSK1:@@notbase64@@"
+      },
+      "expect": "invalid",
+      "label": "a damaged code is refused"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.encodeCode",
+      "args": {
+        "title": "Blue Flint",
+        "icon": "AxeFlint",
+        "iconTint": "#3366ff"
+      },
+      "contains": "RSK1:",
+      "label": "a code is made"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.roundTrip",
+      "args": {
+        "title": "Blue Flint",
+        "icon": "AxeFlint",
+        "iconTint": "#3366ff"
+      },
+      "contains": "Blue Flint|AxeFlint||",
+      "label": "a look reads back as it was copied"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

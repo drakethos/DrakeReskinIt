@@ -22,6 +22,9 @@ internal sealed class ToolkitLookPicker
 
     const string FilterAll = "All";
     const string FilterSameType = "Same type";
+    const string FilterFavorites = "Favorites";
+    const string FilterRecent = "Recent";
+    static readonly string[] SortNames = { "Sort: Category", "Sort: Name A-Z", "Sort: Unlocked first" };
     const float CellSize = 52f;
 
     static readonly Color SlotColor = new(0.17f, 0.13f, 0.10f, 0.95f);
@@ -30,7 +33,7 @@ internal sealed class ToolkitLookPicker
     static readonly Color LockedIconColor = new(0f, 0f, 0f, 0.85f); // silhouette, like vanilla unknown recipes
 
     static readonly string[] Filters =
-        new[] { FilterAll, FilterSameType }.Concat(Enum.GetNames(typeof(IconCategory))).ToArray();
+        new[] { FilterAll, FilterSameType, FilterFavorites, FilterRecent }.Concat(Enum.GetNames(typeof(IconCategory))).ToArray();
 
     static readonly System.Reflection.MethodInfo? SetupEquipmentMethod =
         HarmonyLib.AccessTools.Method(typeof(Humanoid), "SetupEquipment");
@@ -54,6 +57,8 @@ internal sealed class ToolkitLookPicker
     readonly Label _cost;
     readonly Label _hoverLine;
     readonly UkDropdown _presets;
+    readonly UkDropdown _sort;
+    int _sortMode;
     readonly UkField _search;
     readonly Button _apply;
     readonly Button _reset;
@@ -154,6 +159,18 @@ internal sealed class ToolkitLookPicker
         presetRow.Add(delete);
         left.Add(presetRow);
 
+        // Share a look as a short code: copy the one in the preview, or paste a friend's.
+        var codeRow = new VisualElement().Row();
+        codeRow.style.marginTop = 6;
+        var copyCode = UkControls.MakeButton("Copy code", CopyCode, UkButtonKind.Secondary);
+        copyCode.style.height = UkTheme.Target + 2;
+        copyCode.style.marginRight = 6;
+        codeRow.Add(copyCode);
+        var pasteCode = UkControls.MakeButton("Paste code", PasteCode, UkButtonKind.Secondary);
+        pasteCode.style.height = UkTheme.Target + 2;
+        codeRow.Add(pasteCode);
+        left.Add(codeRow);
+
         // ---------------- right column
         var right = new VisualElement().Column().Grow();
         columns.Add(right);
@@ -179,6 +196,22 @@ internal sealed class ToolkitLookPicker
         _search.Root.style.marginTop = 6;
         _search.Changed = _ => RefreshGrid();
         right.Add(_search.Root);
+
+        var toolRow = new VisualElement().Row();
+        toolRow.style.marginTop = 6;
+        _sort = new UkDropdown(_window.Card, _window.Tips, 190f);
+        _sort.SetOptions(new List<string>(SortNames), 0);
+        _sort.Changed = i => { _sortMode = i; RefreshGrid(); };
+        _sort.Root.style.marginRight = 8;
+        toolRow.Add(_sort.Root);
+        var fav = UkControls.MakeButton("Favorite", ToggleFavorite, UkButtonKind.Secondary);
+        fav.style.height = UkTheme.Target;
+        fav.style.marginRight = 6;
+        toolRow.Add(fav);
+        var random = UkControls.MakeButton("Random", PickRandom, UkButtonKind.Secondary);
+        random.style.height = UkTheme.Target;
+        toolRow.Add(random);
+        right.Add(toolRow);
 
         _scroll = new ScrollView(ScrollViewMode.Vertical) { verticalScrollerVisibility = ScrollerVisibility.Hidden };
         _scroll.style.height = 300;
@@ -304,6 +337,8 @@ internal sealed class ToolkitLookPicker
         _filter = FilterSameType;
         _mode = CanIcon && CanModel ? PickMode.Both : CanModel ? PickMode.Model : PickMode.Icon;
         _search.SetValue("");
+        _sortMode = 0;
+        _sort.SetIndex(0);
 
         RefreshControls();
         RefreshPresets();
@@ -334,6 +369,7 @@ internal sealed class ToolkitLookPicker
     {
         _colorPopover.Close();
         _presets.Close();
+        _sort.Close();
     }
 
     /// <summary>Per-frame guard from the plugin.</summary>
@@ -449,6 +485,8 @@ internal sealed class ToolkitLookPicker
             return;
         }
 
+        ReskinFavorites.AddRecent(_pendingIcon?.SourceRef);
+        ReskinFavorites.AddRecent(_pendingModel?.SourceRef);
         ClearPending();
         _colorPopover.Close();
         Say("Reskinned");
@@ -538,18 +576,80 @@ internal sealed class ToolkitLookPicker
             name = (name ?? "").Trim();
             if (name.Length == 0 || _item == null)
                 return;
-            ReskinPresets.Save(new ReskinPreset
-            {
-                Name = name,
-                IconRef = _pendingIcon?.SourceRef ?? CustomizeLibsAPI.GetIconOverride(_item),
-                ModelRef = _pendingModel?.SourceRef ?? CustomizeLibsAPI.GetModelOverride(_item),
-                IconTint = EffectiveIconTint(),
-                ModelTint = EffectiveModelTint(),
-            });
+            ReskinPresets.Save(CurrentLook(name));
             _lastPreset = name;
             RefreshPresets();
             Say($"Saved preset \"{name}\"");
         }, charLimit: 32, okLabel: "Save");
+    }
+
+    ReskinPreset CurrentLook(string name) => new ReskinPreset
+    {
+        Name = name,
+        IconRef = _pendingIcon?.SourceRef ?? CustomizeLibsAPI.GetIconOverride(_item!),
+        ModelRef = _pendingModel?.SourceRef ?? CustomizeLibsAPI.GetModelOverride(_item!),
+        IconTint = EffectiveIconTint(),
+        ModelTint = EffectiveModelTint(),
+    };
+
+    void CopyCode()
+    {
+        if (_item == null)
+            return;
+        var look = CurrentLook(_lastPreset ?? CustomizeLibsAPI.GetDisplayNameForUi(_item, localize: true));
+        if (look.IconRef == null && look.ModelRef == null && look.IconTint == null && look.ModelTint == null)
+        {
+            Say("Nothing to share yet: pick an icon, model or color first");
+            return;
+        }
+        GUIUtility.systemCopyBuffer = ReskinPresets.Encode(look);
+        Say("Look code copied. Paste it to a friend");
+    }
+
+    void PasteCode()
+    {
+        if (!ReskinPresets.TryDecode(GUIUtility.systemCopyBuffer, out var shared))
+        {
+            Say("Your clipboard has no ReskinIt look code");
+            return;
+        }
+        PresetPrompt.Show("Import preset", shared.Name.Length > 0 ? shared.Name : "Shared look", name =>
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0)
+                return;
+            shared.Name = name;
+            ReskinPresets.Save(shared);
+            RefreshPresets();
+            Say($"Imported \"{name}\". Pick it in the Presets list");
+        }, charLimit: 32, okLabel: "Import");
+    }
+
+    // ── Favorites and random ────────────────────────────────────────────────
+
+    void ToggleFavorite()
+    {
+        var entry = _pendingModel ?? _pendingIcon;
+        if (entry == null)
+        {
+            Say("Click a look in the grid first, then Favorite stars it");
+            return;
+        }
+        Say(ReskinFavorites.Toggle(entry.SourceRef) ? $"Starred {NameOf(entry)}" : $"Unstarred {NameOf(entry)}");
+        RefreshGrid();
+    }
+
+    void PickRandom()
+    {
+        var pool = _cells.Where(c => c.Entry != null && c.Lock == null).Select(c => c.Entry!).ToList();
+        if (pool.Count == 0)
+        {
+            Say("No looks to pick from");
+            return;
+        }
+        var entry = pool[UnityEngine.Random.Range(0, pool.Count)];
+        Select(entry);
+        Say($"Random: {NameOf(entry)}");
     }
 
     void DeletePreset()
@@ -618,7 +718,7 @@ internal sealed class ToolkitLookPicker
         var lockToType = _mode != PickMode.Icon || ReskinItConfig.SameTypeOnly;
         foreach (var kv in _filterButtons)
         {
-            kv.Value.Show(!lockToType || kv.Key == FilterSameType);
+            kv.Value.Show(!lockToType || kv.Key == FilterSameType || kv.Key == FilterFavorites || kv.Key == FilterRecent);
             UkControls.SetKind(kv.Value, kv.Key == _filter ? UkButtonKind.Selected : UkButtonKind.Ghost);
         }
     }
@@ -678,11 +778,10 @@ internal sealed class ToolkitLookPicker
             .Where(e => query.Length == 0
                         || NameOf(e).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
                         || e.PrefabName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-            .OrderBy(e => e.Category)
-            .ThenBy(NameOf, StringComparer.OrdinalIgnoreCase)
             .Select(e => (Entry: e, Lock: ReskinUnlocks.LockReason(e, unlocks)))
             .Where(x => x.Lock == null || ReskinItConfig.ShowUndiscovered)
             .ToList();
+        entries = SortEntries(entries);
 
         while (_cells.Count < entries.Count)
             _cells.Add(CreateCell());
@@ -701,6 +800,7 @@ internal sealed class ToolkitLookPicker
             cell.Lock = entries[i].Lock;
             SetSprite(cell.Icon, cell.Entry.Sprite, cell.Lock == null ? Color.white : LockedIconColor);
             cell.Root.style.backgroundColor = cell.Lock == null ? SlotColor : LockedSlotColor;
+            cell.Star.Show(ReskinFavorites.IsFavorite(cell.Entry.SourceRef));
             cell.Root.Show(true);
         }
 
@@ -711,10 +811,35 @@ internal sealed class ToolkitLookPicker
         _scroll.scrollOffset = Vector2.zero;
     }
 
+    List<(IconCatalogEntry Entry, string? Lock)> SortEntries(List<(IconCatalogEntry Entry, string? Lock)> list)
+    {
+        var recent = ReskinFavorites.Recent;
+        // Stars always come first; the Recent filter is newest first; otherwise the chosen sort.
+        IOrderedEnumerable<(IconCatalogEntry Entry, string? Lock)> ordered = _filter == FilterRecent
+            ? list.OrderBy(x => recent.ToList().IndexOf(x.Entry.SourceRef))
+            : list.OrderBy(x => ReskinFavorites.IsFavorite(x.Entry.SourceRef) ? 0 : 1);
+        if (_filter != FilterRecent)
+            ordered = _sortMode switch
+            {
+                1 => ordered.ThenBy(x => NameOf(x.Entry), StringComparer.OrdinalIgnoreCase),
+                2 => ordered.ThenBy(x => x.Lock == null ? 0 : 1).ThenBy(x => x.Entry.Category).ThenBy(x => NameOf(x.Entry), StringComparer.OrdinalIgnoreCase),
+                _ => ordered.ThenBy(x => x.Entry.Category).ThenBy(x => NameOf(x.Entry), StringComparer.OrdinalIgnoreCase),
+            };
+        return ordered.ToList();
+    }
+
     bool MatchesFilter(IconCatalogEntry e, IconCategory sameType)
     {
+        if (_mode != PickMode.Icon && !ItemLookService.IsModelCompatible(_item, e))
+            return false;
+        if (_filter == FilterFavorites || _filter == FilterRecent)
+        {
+            if (_mode == PickMode.Icon && ReskinItConfig.SameTypeOnly && e.Category != sameType)
+                return false;
+            return _filter == FilterFavorites ? ReskinFavorites.IsFavorite(e.SourceRef) : ReskinFavorites.Recent.Contains(e.SourceRef);
+        }
         if (_mode != PickMode.Icon)
-            return ItemLookService.IsModelCompatible(_item, e);
+            return true;
         if (ReskinItConfig.SameTypeOnly || _filter == FilterSameType)
             return e.Category == sameType;
         return _filter == FilterAll || e.Category.ToString() == _filter;
@@ -789,7 +914,23 @@ internal sealed class ToolkitLookPicker
         icon.style.marginLeft = icon.style.marginRight = icon.style.marginTop = icon.style.marginBottom = 5;
         root.Add(icon);
 
-        var cell = new Cell { Root = root, Icon = icon };
+        var star = UkControls.Text("*", 18, UkTheme.Accent, wrap: false);
+        star.pickingMode = PickingMode.Ignore;
+        star.style.position = Position.Absolute;
+        star.style.right = 3;
+        star.style.top = 0;
+        star.Show(false);
+        root.Add(star);
+
+        var cell = new Cell { Root = root, Icon = icon, Star = star };
+        root.RegisterCallback<PointerDownEvent>(e =>
+        {
+            if (e.button != 1 || cell.Entry == null)
+                return;
+            ReskinFavorites.Toggle(cell.Entry.SourceRef);
+            RefreshGrid();
+            e.StopPropagation();
+        });
         root.RegisterCallback<ClickEvent>(_ =>
         {
             if (cell.Entry == null)
@@ -824,5 +965,6 @@ internal sealed class ToolkitLookPicker
         public VisualElement Icon = null!;
         public IconCatalogEntry? Entry;
         public string? Lock;
+        public Label Star = null!;
     }
 }

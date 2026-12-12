@@ -424,6 +424,62 @@ T('R-26', 'feature switches in the window', [
     *close_window(),
 ])
 
+T('R-27', 'share code: a look survives copy and paste, bad text is refused', [
+    H('decodeCode', 'invalid', 'an empty code is refused', code='RSK1:'),
+    H('decodeCode', 'invalid', 'plain text is refused', code='hello world'),
+    H('decodeCode', 'invalid', 'a damaged code is refused', code='RSK1:@@notbase64@@'),
+    H('encodeCode', label='a code is made', contains='RSK1:', title='Blue Flint', icon='AxeFlint', iconTint='#3366ff'),
+    H('roundTrip', label='a look reads back as it was copied', contains='Blue Flint|AxeFlint||', title='Blue Flint', icon='AxeFlint', iconTint='#3366ff'),
+])
+
+T('R-28', 'favorites float first, Favorites and Random work', [
+    H('clearFavorites', True),
+    craft('AxeStone'),
+    *open_window(),
+    H('pick', True, look='AxeStone'),
+    H('toggleFavorite', True),
+    H('firstCell', 'AxeStone', 'the starred look comes first'),
+    H('setFilter', True, filter='Favorites'),
+    H('grid', label='Favorites shows just the starred look', contains='visible=1'),
+    H('toggleFavorite', True),
+    H('grid', label='unstarring empties Favorites', contains='visible=0'),
+    H('setFilter', True, filter='Same type'),
+    H('random', True),
+    H('pending', label='Random picked a look', notContains='icon= model'),
+    *close_window(),
+    H('clearFavorites', True),
+])
+
+T('R-29', 'Recent, Sort, and the Copy / Paste code buttons', [
+    H('clearFavorites', True),
+    craft('AxeStone'),
+    *open_window(),
+    H('pick', True, look='AxeFlint'),
+    H('pickColor', True, target='icon', hex='#3366ff'),
+    {'do': 'click', 'button': 'Apply'}, wait(),
+    H('setFilter', True, filter='Recent'),
+    H('grid', label='Recent lists the look just applied', contains='visible=1'),
+    H('firstCell', 'AxeFlint', 'and it is that one'),
+    H('setFilter', True, filter='Same type'),
+    H('setSort', True, mode='1'),
+    H('grid', label='sorting by name keeps the same looks', notContains='visible=0'),
+    H('setSort', True, mode='2'),
+    H('grid', label='sorting unlocked first keeps the same looks', notContains='visible=0'),
+    H('setSort', True, mode='0'),
+    H('setClipboard', True, text='nothing to see'),
+    {'do': 'click', 'button': 'Copy code'}, wait(0.3),
+    H('clipboard', label='Copy code puts a code on the clipboard', contains='RSK1:'),
+    {'do': 'click', 'button': 'Paste code'}, wait(0.3),
+    {'do': 'type', 'field': '*', 'text': 'Pasted Blue'},
+    {'do': 'click', 'button': 'Import'}, wait(0.3),
+    H('presets', label='Paste code imports it as a preset', contains='Pasted Blue'),
+    H('setClipboard', True, text='not a code'),
+    {'do': 'click', 'button': 'Paste code'}, wait(0.3),
+    H('presets', label='a bad clipboard imports nothing new', notContains='not a code'),
+    *close_window(),
+    H('deletePresetFile', True),
+])
+
 suite = {
     'name': 'DrakesReskinIt',
     'description': "Automated regression for Drake's ReskinIt: icons, models, colors, reset, feature switches, access, exclusions, discovery rules, "

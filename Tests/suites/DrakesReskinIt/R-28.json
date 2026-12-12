@@ -1,0 +1,125 @@
+{
+  "name": "R-28 favorites float first, Favorites and Random work",
+  "description": "",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "reskin.clearFavorites",
+      "expect": true
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "itemClick",
+      "prefab": "AxeStone",
+      "index": 0,
+      "mods": "Shift"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "button": "Reskin"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowOpen",
+      "expect": true,
+      "label": "the Reskin window is open",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pick",
+      "args": {
+        "look": "AxeStone"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.toggleFavorite",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.firstCell",
+      "expect": "AxeStone",
+      "label": "the starred look comes first"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setFilter",
+      "args": {
+        "filter": "Favorites"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.grid",
+      "contains": "visible=1",
+      "label": "Favorites shows just the starred look"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.toggleFavorite",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.grid",
+      "contains": "visible=0",
+      "label": "unstarring empties Favorites"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setFilter",
+      "args": {
+        "filter": "Same type"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.random",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pending",
+      "notContains": "icon= model",
+      "label": "Random picked a look"
+    },
+    {
+      "do": "click",
+      "button": "Close"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "closeUi"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.clearFavorites",
+      "expect": true
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

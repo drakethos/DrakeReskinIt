@@ -289,6 +289,81 @@ internal static class ReskinItTestHooks
     [TestHook("reskin.presets")]
     static string Presets() => string.Join(", ", ReskinPresets.All.Select(p => p.Name));
 
+    /// <summary>Share code for a look (args icon, model, iconTint hex, name); what Copy code puts on the clipboard.</summary>
+    [TestHook("reskin.encodeCode")]
+    static string EncodeCode(Dictionary<string, object?> args) => ReskinPresets.Encode(new ReskinPreset
+    {
+        Name = S(args, "title", "Shared"),
+        IconRef = S(args, "icon", ""),
+        ModelRef = S(args, "model", ""),
+        IconTint = ItemLookService.ParseColor(S(args, "iconTint", "")),
+    });
+
+    /// <summary>Read a share code: "name|icon|model|iconTint", or "invalid".</summary>
+    [TestHook("reskin.decodeCode")]
+    static string DecodeCode(Dictionary<string, object?> args) =>
+        ReskinPresets.TryDecode(S(args, "code", ""), out var p)
+            ? $"{p.Name}|{p.IconRef}|{p.ModelRef}|{ItemLookService.FormatColor(p.IconTint)}"
+            : "invalid";
+
+    /// <summary>Encode then decode a look: "name|icon|model|iconTint" as it comes back, or "invalid".</summary>
+    [TestHook("reskin.roundTrip")]
+    static string RoundTrip(Dictionary<string, object?> args) =>
+        DecodeCode(new Dictionary<string, object?> { ["code"] = EncodeCode(args) });
+
+    /// <summary>Star or unstar the look currently picked in the window (the Favorite button).</summary>
+    [TestHook("reskin.toggleFavorite")]
+    static bool ToggleFavoriteHook()
+    {
+        AccessTools.Method(typeof(ToolkitLookPicker), "ToggleFavorite").Invoke(Window(), null);
+        return true;
+    }
+
+    /// <summary>The Random button.</summary>
+    [TestHook("reskin.random")]
+    static bool RandomHook()
+    {
+        AccessTools.Method(typeof(ToolkitLookPicker), "PickRandom").Invoke(Window(), null);
+        return true;
+    }
+
+    /// <summary>First look shown in the grid (after sorting and starring).</summary>
+    [TestHook("reskin.firstCell")]
+    static string FirstCell() =>
+        Cells().Cast<object>().Select(CellInfo).Where(i => i.Shown).Select(i => i.Entry!.PrefabName).FirstOrDefault() ?? "";
+
+    /// <summary>What the Copy code button put on the clipboard.</summary>
+    [TestHook("reskin.clipboard")]
+    static string Clipboard() => GUIUtility.systemCopyBuffer ?? "";
+
+    /// <summary>Put text on the clipboard (what a friend's code looks like before Paste code).</summary>
+    [TestHook("reskin.setClipboard")]
+    static bool SetClipboard(Dictionary<string, object?> args)
+    {
+        GUIUtility.systemCopyBuffer = S(args, "text", "");
+        return true;
+    }
+
+    /// <summary>Choose the Sort menu entry: 0 category, 1 name, 2 unlocked first.</summary>
+    [TestHook("reskin.setSort")]
+    static bool SetSort(Dictionary<string, object?> args)
+    {
+        var w = Window();
+        AccessTools.Field(typeof(ToolkitLookPicker), "_sortMode").SetValue(w, int.Parse(S(args, "mode", "0"), CultureInfo.InvariantCulture));
+        AccessTools.Method(typeof(ToolkitLookPicker), "RefreshGrid").Invoke(w, null);
+        return true;
+    }
+
+    [TestHook("reskin.clearFavorites")]
+    static bool ClearFavorites()
+    {
+        ReskinFavorites.ClearRecent();
+        foreach (var e in CustomizeLibsAPI.GetIconCatalog())
+            if (ReskinFavorites.IsFavorite(e.SourceRef))
+                ReskinFavorites.Toggle(e.SourceRef);
+        return true;
+    }
+
     [TestHook("reskin.deletePresetFile")]
     static bool DeletePresets()
     {

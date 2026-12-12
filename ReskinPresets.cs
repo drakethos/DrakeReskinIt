@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using BepInEx;
 using DrakeModsLibs.Display;
 using UnityEngine;
@@ -49,6 +50,44 @@ internal static class ReskinPresets
         if (list.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) > 0)
             Write(list);
     }
+
+    const string CodePrefix = "RSK1:";
+    const int MaxCodeLength = 1200;
+
+    /// <summary>A short text code for a look, to paste into chat or a note. Colors and icon/model refs only.</summary>
+    public static string Encode(ReskinPreset p) => CodePrefix + Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join("\t",
+        Clean(p.Name), p.IconRef ?? "", p.ModelRef ?? "",
+        ItemLookService.FormatColor(p.IconTint) ?? "", ItemLookService.FormatColor(p.ModelTint) ?? "")));
+
+    /// <summary>Reads a code made by <see cref="Encode"/>. Anything else (wrong text, damaged, too long) returns false.</summary>
+    public static bool TryDecode(string? text, out ReskinPreset preset)
+    {
+        preset = new ReskinPreset();
+        text = text?.Trim();
+        if (string.IsNullOrEmpty(text) || text!.Length > MaxCodeLength || !text.StartsWith(CodePrefix, StringComparison.Ordinal))
+            return false;
+        try
+        {
+            var f = Encoding.UTF8.GetString(Convert.FromBase64String(text.Substring(CodePrefix.Length))).Split('\t');
+            var name = Clean(f[0]);
+            if (name.Length > 32) name = name.Substring(0, 32);
+            preset = new ReskinPreset
+            {
+                Name = name,
+                IconRef = Ref(Field(f, 1)),
+                ModelRef = Ref(Field(f, 2)),
+                IconTint = ItemLookService.ParseColor(Field(f, 3)),
+                ModelTint = ItemLookService.ParseColor(Field(f, 4)),
+            };
+            return preset.IconRef != null || preset.ModelRef != null || preset.IconTint != null || preset.ModelTint != null;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    static string? Ref(string? r) => r != null && r.Length <= 80 ? r : null;
 
     static List<ReskinPreset> Load()
     {

@@ -84,7 +84,9 @@
     <Compile Include="ReskinCost.cs" />
     <Compile Include="ReskinApply.cs" />
     <Compile Include="Testing\ReskinItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="Testing\ReloadProbe.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="ReskinPresets.cs" />
+    <Compile Include="ReskinFavorites.cs" />
     <Compile Include="ReskinUnlocks.cs" />
     <Compile Include="UI\ClassicLookPickerPanel.cs" />
     <Compile Include="UI\LookPickerPanel.cs" />
@@ -110,7 +112,7 @@
     <Copy SourceFiles="$(TargetDir)icon.png" DestinationFiles="$(ThunderstoreFolder)\icon.png" />
     <Copy SourceFiles="$(TargetDir)CHANGELOG.md" DestinationFiles="$(ThunderstoreFolder)\CHANGELOG.md" />
     <!-- Zip with forward slashes (Thunderstore / unix). Compress-Archive uses backslashes and Gale flattens folders. -->
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(PosixZipScript)&quot; -SourceDir &quot;$(ThunderstoreFolder)&quot; -ZipPath &quot;$(ZipOutput)&quot;" Condition="'$(CI_SKIP_POST_BUILD)' == '' and '$(PosixZipScript)' != '' and Exists('$(PosixZipScript)')" />
+    <Exec Command="$(DrakePython) &quot;$(DrakeBuildPy)&quot; posix-zip -SourceDir &quot;$(ThunderstoreFolder)&quot; -ZipPath &quot;$(ZipOutput)&quot;" Condition="'$(CI_SKIP_POST_BUILD)' == '' and '$(PosixZipScript)' != '' and Exists('$(PosixZipScript)')" />
   </Target>
   <ItemGroup>
     <Content Include="CHANGELOG.md">
