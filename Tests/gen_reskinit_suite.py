@@ -517,12 +517,26 @@ T('R-30', 'glow and shine: stored, drawn on the worn model, reset, and carried i
 T('R-31', 'glow and shine sliders in the window: Apply stores them, Reset clears them', [
     craft('AxeStone'),
     *open_window(),
+    check('uiVisible', 'Glow slider showing', name='Glow'),
+    check('uiVisible', 'Shine slider showing', name='Shine'),
     H('setFx', True, glow=9, shine=4),
     {'do': 'click', 'button': 'Apply'}, wait(),
     H('fx', '9,4', 'Apply stored glow and shine', prefab='AxeStone'),
     {'do': 'click', 'button': 'Reset'}, wait(0.3),
     {'do': 'click', 'button': 'Reset'}, wait(0.3),
     H('fx', '0,0', 'Reset cleared them', prefab='AxeStone'),
+    *close_window(),
+])
+
+T('R-32', 'window layout: Glow / Shine in view, and the color popover stays inside the window', [
+    craft('SwordIron'),
+    H('equip', True, prefab='SwordIron'),
+    *open_window(prefab='SwordIron'),
+    wait(0.5),
+    {'do': 'screenshot', 'name': 'window'},
+    H('pickColor', True, target='model', hex='#3366ff'),
+    wait(0.5),
+    {'do': 'screenshot', 'name': 'popover-model'},
     *close_window(),
 ])
 

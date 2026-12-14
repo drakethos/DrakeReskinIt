@@ -251,12 +251,12 @@ internal sealed class ToolkitLookPicker
         _fxHost = new VisualElement().Column();
         _fxHost.style.marginTop = 8;
         _glowSlider = new UkSlider("Glow", 0f, ItemLookService.FxSteps, 0f, v => Mathf.RoundToInt(v / ItemLookService.FxSteps * 100f) + "%");
-        _glowSlider.Changed = v => SetFx(Mathf.RoundToInt(v), _pendingShine);
+        _glowSlider.Changed = v => { EffectiveFx(out _, out var sh); SetFx(Mathf.RoundToInt(v), sh); };
         _fxHost.Add(_glowSlider.Root);
         _shineSlider = new UkSlider("Shine", 0f, ItemLookService.FxSteps, 0f, v => Mathf.RoundToInt(v / ItemLookService.FxSteps * 100f) + "%");
-        _shineSlider.Changed = v => SetFx(_pendingGlow, Mathf.RoundToInt(v));
+        _shineSlider.Changed = v => { EffectiveFx(out var gl, out _); SetFx(gl, Mathf.RoundToInt(v)); };
         _fxHost.Add(_shineSlider.Root);
-        _colorPopover.Content.Add(_fxHost);
+        left.Insert(left.IndexOf(_modelRow) + 1, _fxHost); // under the Model row, not in the popover: always in view
         var noColor = UkControls.MakeButton("No color", () => SetPendingTint(_colorForModel, Color.white), UkButtonKind.Secondary);
         noColor.style.marginTop = 12;
         _colorPopover.Content.Add(noColor);
@@ -451,14 +451,8 @@ internal sealed class ToolkitLookPicker
         _tintBase = new Color(current.r / _tintBoost, current.g / _tintBoost, current.b / _tintBoost, 1f);
         _colorPicker.SetColor(UkColorPicker.ToHex(_tintBase));
         _boostHost.Show(model);
-        _fxHost.Show(model);
         if (model)
-        {
             _boost.SetValueWithoutNotify(_tintBoost);
-            EffectiveFx(out _pendingGlow, out _pendingShine);
-            _glowSlider.SetValueWithoutNotify(_pendingGlow);
-            _shineSlider.SetValueWithoutNotify(_pendingShine);
-        }
         _colorPopover.Toggle(model ? _modelColorButton : _iconColorButton);
     }
 
@@ -765,6 +759,7 @@ internal sealed class ToolkitLookPicker
         _modeSegmented.SetIndex((int)_mode);
 
         _modelRow.Show(equippable && (CanModel || CanColor));
+        _fxHost.Show(equippable && CanColor);
         _iconColorButton.Show(CanColor);
         _modelColorButton.Show(CanColor && equippable);
 
@@ -781,6 +776,9 @@ internal sealed class ToolkitLookPicker
     {
         if (_item == null)
             return;
+        EffectiveFx(out var glowNow, out var shineNow);
+        _glowSlider.SetValueWithoutNotify(glowNow);
+        _shineSlider.SetValueWithoutNotify(shineNow);
         var original = OriginalIcon(_item);
         var iconSprite = _pendingIcon?.Sprite ?? _item.GetIcon();
         var iconTint = EffectiveIconTint() ?? Color.white;

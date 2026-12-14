@@ -32,6 +32,18 @@
       "stop": true
     },
     {
+      "do": "check",
+      "check": "uiVisible",
+      "name": "Glow",
+      "label": "Glow slider showing"
+    },
+    {
+      "do": "check",
+      "check": "uiVisible",
+      "name": "Shine",
+      "label": "Shine slider showing"
+    },
+    {
       "do": "hook",
       "name": "reskin.setFx",
       "args": {
