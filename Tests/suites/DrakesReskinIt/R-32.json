@@ -25,8 +25,13 @@
       "seconds": 0.4
     },
     {
-      "do": "click",
-      "button": "Reskin"
+      "do": "hook",
+      "name": "reskin.open",
+      "args": {
+        "prefab": "SwordIron",
+        "index": 0
+      },
+      "expect": true
     },
     {
       "do": "wait",

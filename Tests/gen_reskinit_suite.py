@@ -193,7 +193,7 @@ def wait(s=0.3):
 
 def open_window(prefab='AxeStone', index=0):
     return [{'do': 'itemClick', 'prefab': prefab, 'index': index, 'mods': 'Shift'}, wait(0.4),
-            {'do': 'click', 'button': 'Reskin'}, wait(0.4),
+            H('open', True, prefab=prefab, index=index), wait(0.4),  # Reskin tab: with RenameIt it is the second tab, alone it is the only one
             H('windowOpen', True, 'the Reskin window is open', stop=True)]
 
 

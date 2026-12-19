@@ -35,8 +35,13 @@
       "seconds": 0.4
     },
     {
-      "do": "click",
-      "button": "Reskin"
+      "do": "hook",
+      "name": "reskin.open",
+      "args": {
+        "prefab": "AxeStone",
+        "index": 0
+      },
+      "expect": true
     },
     {
       "do": "wait",
@@ -94,8 +99,13 @@
       "seconds": 0.4
     },
     {
-      "do": "click",
-      "button": "Reskin"
+      "do": "hook",
+      "name": "reskin.open",
+      "args": {
+        "prefab": "AxeStone",
+        "index": 0
+      },
+      "expect": true
     },
     {
       "do": "wait",
@@ -166,8 +176,13 @@
       "seconds": 0.4
     },
     {
-      "do": "click",
-      "button": "Reskin"
+      "do": "hook",
+      "name": "reskin.open",
+      "args": {
+        "prefab": "AxeStone",
+        "index": 0
+      },
+      "expect": true
     },
     {
       "do": "wait",
