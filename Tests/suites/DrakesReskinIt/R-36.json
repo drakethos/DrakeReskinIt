@@ -1,0 +1,142 @@
+{
+  "name": "R-36 pigments in the window: live cost line, glow and shine, screenshots",
+  "description": "",
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/CostEnabled": "true",
+        "05 - Cost/CostMode": "Pigments"
+      }
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "give",
+      "prefab": "Coal",
+      "count": 6
+    },
+    {
+      "do": "give",
+      "prefab": "Raspberry",
+      "count": 2
+    },
+    {
+      "do": "itemClick",
+      "prefab": "AxeStone",
+      "index": 0,
+      "mods": "Shift"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "click",
+      "button": "Reskin"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowOpen",
+      "expect": true,
+      "label": "the Reskin window is open",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pickColor",
+      "args": {
+        "target": "model",
+        "hex": "#cc2200"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.setFx",
+      "args": {
+        "glow": 9,
+        "shine": 4
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "reskin.closePopovers",
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowCost",
+      "contains": "Cost:",
+      "label": "the window lists the bill"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowCost",
+      "contains": "have",
+      "label": "and what you have"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.costChips",
+      "contains": "Raspberries x4 have 2 short icon",
+      "label": "the window draws icon chips for the bill"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.costChips",
+      "notContains": "noicon",
+      "label": "every chip has the item icon"
+    },
+    {
+      "do": "screenshot",
+      "name": "pigment-cost"
+    },
+    {
+      "do": "click",
+      "button": "Apply"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "hook",
+      "name": "reskin.windowCost",
+      "contains": "have",
+      "label": "a short pigment makes Apply refuse and the line shows red"
+    },
+    {
+      "do": "screenshot",
+      "name": "pigment-short"
+    },
+    {
+      "do": "click",
+      "button": "Close"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "closeUi"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

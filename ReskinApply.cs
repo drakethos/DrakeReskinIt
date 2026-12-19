@@ -44,7 +44,15 @@ internal static class ReskinApply
         if ((iconTintDirty || modelTintDirty || fxDirty) && !CustomizeLibsAPI.CanRecolor(item, player))
             return "Colors are turned off for this item";
 
-        if (!ReskinCost.TryPay(player, out var error))
+        var request = new CostRequest
+        {
+            Item = item,
+            IconTint = iconTintDirty ? iconTint : null,
+            ModelTint = modelTintDirty ? modelTint : null,
+            Glow = fxDirty ? glow : 0,
+            Shine = fxDirty ? shine : 0,
+        };
+        if (!ReskinCost.TryPay(player, out var error, request))
             return error;
 
         if (icon != null) CustomizeLibsAPI.SetIconOverride(item, icon.SourceRef);

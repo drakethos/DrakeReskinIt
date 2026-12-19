@@ -721,6 +721,44 @@ internal static class ReskinItTestHooks
         return icons != null && icons.Length > 0 && icons[0] != null ? icons[0].name : "";
     }
 
+    /// <summary>The pigment bill for a hypothetical apply: "Coal:4,Raspberry:2" ("" = free). args prefab (the item, for its size),
+    /// iconTint / modelTint = #rrggbb, glow, shine.</summary>
+    [TestHook("reskin.pigments")]
+    static string Pigments(Dictionary<string, object?> args) =>
+        string.Join(",", PigmentCost.Compute(RequestFrom(args)).Select(l => $"{l.Prefab}:{l.Amount}"));
+
+    /// <summary>The cost line the window would show for that apply.</summary>
+    [TestHook("reskin.costFor")]
+    static string CostFor(Dictionary<string, object?> args) => ReskinCost.Describe(P, RequestFrom(args));
+
+    static CostRequest RequestFrom(Dictionary<string, object?> args) => new CostRequest
+    {
+        Item = Item(args),
+        IconTint = Tint(S(args, "iconTint")),
+        ModelTint = Tint(S(args, "modelTint")),
+        Glow = I(args, "glow"),
+        Shine = I(args, "shine"),
+    };
+
+    /// <summary>Close the color popover and the presets list (a click elsewhere).</summary>
+    [TestHook("reskin.closePopovers")]
+    static bool ClosePopoversHook()
+    {
+        AccessTools.Method(typeof(ToolkitLookPicker), "ClosePopovers").Invoke(Window(), null);
+        return true;
+    }
+
+    /// <summary>The cost line as the open window shows it right now.</summary>
+    /// <summary>The cost chips the window draws: "Raspberry x4 have 2 short; Coal x4 have 6 ok" ("" = free).</summary>
+    [TestHook("reskin.costChips")]
+    static string CostChips() =>
+        string.Join("; ", ((System.Collections.Generic.List<ReskinCost.Chip>)AccessTools.Field(typeof(ToolkitLookPicker), "_costChips").GetValue(Window()))
+            .Select(c => $"{c.Name} x{c.Amount} have {c.Have} {(c.NotFound ? "notfound" : c.Short ? "short" : "ok")}{(c.Icon != null ? " icon" : " noicon")}"));
+
+    [TestHook("reskin.windowCost")]
+    static string WindowCost() =>
+        (AccessTools.Field(typeof(ToolkitLookPicker), "_cost").GetValue(Window()) as UnityEngine.UIElements.Label)?.text ?? "";
+
     [TestHook("reskin.elevated")]
     static bool Elevated() => ReskinItConfig.Permissions.IsElevated(P);
 

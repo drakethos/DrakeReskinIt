@@ -139,6 +139,48 @@
       "value": "10"
     },
     {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "CostMode",
+      "value": "Flat"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "DyeCostScale",
+      "value": "1"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "DyePigments",
+      "value": "black=Coal,gray=Stone,white=Feathers,red=Raspberry,yellow=Dandelion,green=NeckTail,cyan=GreydwarfEye,blue=Blueberries"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "DyeBands",
+      "value": "0.15:0,0.40:1,0.70:2,1.00:4"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "GlowCostItem",
+      "value": "SurtlingCore"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "ShineCostItem",
+      "value": "Iron"
+    },
+    {
+      "guid": "com.drakemods.reskinit",
+      "section": "05 - Cost",
+      "key": "GlowShineBands",
+      "value": "0:0,5:1,10:2,15:4"
+    },
+    {
       "guid": "com.drakemods.renameit",
       "section": "01 Admin",
       "key": "AllowAdminOverride",

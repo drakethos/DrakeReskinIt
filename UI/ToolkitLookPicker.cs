@@ -55,6 +55,9 @@ internal sealed class ToolkitLookPicker
     readonly VisualElement _modelColorDot;
     readonly Label _source;
     readonly Label _cost;
+    readonly VisualElement _costRow;
+    List<ReskinCost.Chip> _costChips = new();
+    string _costSignature = "";
     readonly Label _hoverLine;
     readonly UkDropdown _presets;
     readonly UkDropdown _sort;
@@ -275,9 +278,13 @@ internal sealed class ToolkitLookPicker
         _reset = UkControls.MakeButton("Reset", ResetLook, UkButtonKind.Secondary);
         _window.Footer.Add(_reset);
         _cost = UkControls.Text("", 14, UkTheme.TextMuted, wrap: false);
-        _cost.style.marginLeft = 16;
-        _cost.style.flexGrow = 1;
+        _cost.Show(false); // plain-text copy of the bill; the chips below are what the player sees
         _window.Footer.Add(_cost);
+        _costRow = new VisualElement().Row();
+        _costRow.style.marginLeft = 16;
+        _costRow.style.flexGrow = 1;
+        _costRow.style.flexWrap = Wrap.Wrap;
+        _window.Footer.Add(_costRow);
         var close = UkControls.MakeButton("Close", () => _window.Close(), UkButtonKind.Secondary);
         close.style.marginRight = 8;
         _window.Footer.Add(close);
@@ -399,7 +406,7 @@ internal sealed class ToolkitLookPicker
         }
 
         if (Time.frameCount % 30 == 0)
-            _cost.text = ReskinCost.Describe(Player.m_localPlayer);
+            RefreshCost();
     }
 
     // ── Actions ─────────────────────────────────────────────────────────────
@@ -712,6 +719,54 @@ internal sealed class ToolkitLookPicker
 
     // ── State helpers ───────────────────────────────────────────────────────
 
+    static readonly Color ShortRed = new Color(0.9f, 0.35f, 0.3f, 1f);
+
+    /// <summary>The cost as icon chips: "4x (icon)", red when you are short, dimmed when the pigment is not found yet. Hover for the name and how many you have.</summary>
+    void RefreshCost()
+    {
+        var player = Player.m_localPlayer;
+        var request = CurrentRequest();
+        _cost.text = ReskinCost.Describe(player, request);
+        var chips = ReskinCost.Bill(player, request);
+        var signature = string.Join(";", chips.Select(c => $"{c.Name}|{c.Amount}|{c.Have}|{c.NotFound}"));
+        if (signature == _costSignature)
+            return;
+        _costSignature = signature;
+        _costChips = chips;
+        _costRow.Clear();
+        foreach (var chip in chips)
+            _costRow.Add(CostChip(chip));
+    }
+
+    VisualElement CostChip(ReskinCost.Chip chip)
+    {
+        var box = new VisualElement().Row(Align.Center).Fill(SlotColor).Round(UkTheme.RadiusSmall).Border(chip.Short ? ShortRed : UkTheme.LineSoft, 1f);
+        box.style.paddingLeft = 8;
+        box.style.paddingRight = 4;
+        box.style.paddingTop = box.style.paddingBottom = 2;
+        box.style.marginRight = 6;
+        var count = UkControls.Text(chip.Amount + "x", 19, chip.Short ? ShortRed : UkTheme.Text, wrap: false);
+        count.style.marginRight = 4;
+        box.Add(count);
+        var icon = new VisualElement { pickingMode = PickingMode.Ignore }.Size(40, 40).Fixed();
+        SetSprite(icon, chip.Icon, chip.NotFound ? LockedIconColor : Color.white);
+        box.Add(icon);
+        _window.Tips.Attach(box, () => chip.NotFound
+            ? $"{chip.Name}: not found yet"
+            : $"{chip.Name}: need {chip.Amount}, have {chip.Have}");
+        return box;
+    }
+
+    /// <summary>What Apply would charge for right now: only the parts picked and not yet applied.</summary>
+    CostRequest CurrentRequest() => new CostRequest
+    {
+        Item = _item,
+        IconTint = _iconTintDirty ? _pendingIconTint : null,
+        ModelTint = _modelTintDirty ? _pendingModelTint : null,
+        Glow = _fxDirty ? _pendingGlow : 0,
+        Shine = _fxDirty ? _pendingShine : 0,
+    };
+
     void ClearPending()
     {
         _pendingIcon = _pendingModel = null;
@@ -797,7 +852,7 @@ internal sealed class ToolkitLookPicker
         var badge = HasPending ? "Preview" : HasAppliedLook(_item) ? "Reskinned" : "Original";
         _window.SetHeader(name, badge, iconSprite);
         _source.text = DescribeLook(modelEntry);
-        _cost.text = ReskinCost.Describe(Player.m_localPlayer);
+        RefreshCost();
         UkControls.SetButtonEnabled(_apply, HasPending);
     }
 

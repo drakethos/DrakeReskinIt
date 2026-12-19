@@ -6,6 +6,16 @@ using DrakeModsLibs.Sync;
 
 namespace DrakesReskinIt;
 
+/// <summary>How an apply is charged (see the 05 - Cost settings).</summary>
+public enum CostMode
+{
+    /// <summary>CostAmount x CostItem per apply.</summary>
+    Flat,
+
+    /// <summary>Colors, glow and shine cost pigment items by band; swaps are free.</summary>
+    Pigments,
+}
+
 public enum ReskinAccess
 {
     /// <summary>Anyone may reskin (exclusions still apply to non-elevated players).</summary>
@@ -41,6 +51,9 @@ internal static class ReskinItConfig
     static ConfigEntry<bool>? _costEnabled;
     static ConfigEntry<string>? _costItem;
     static ConfigEntry<int>? _costAmount;
+    static ConfigEntry<CostMode>? _costMode;
+    static ConfigEntry<string>? _dyePigments, _dyeBands, _glowCostItem, _shineCostItem, _fxBands;
+    static ConfigEntry<float>? _dyeCostScale;
 
     /// <summary>Admin/VIP + exclusions; may link to RenameIt's (see AdminSource / ExclusionSource).</summary>
     public static DrakePermissionProfile Permissions { get; private set; } = null!;
@@ -59,6 +72,13 @@ internal static class ReskinItConfig
     public static bool CostEnabled => _costEnabled?.Value ?? false;
     public static string CostItem => _costItem?.Value?.Trim() ?? "Coins";
     public static int CostAmount => _costAmount?.Value ?? 10;
+    public static CostMode CostMode => _costMode?.Value ?? CostMode.Flat;
+    public static string DyePigments => _dyePigments?.Value ?? "";
+    public static string DyeBands => _dyeBands?.Value ?? PigmentCost.DefaultBands;
+    public static float DyeCostScale => _dyeCostScale?.Value ?? 1f;
+    public static string GlowCostItem => _glowCostItem?.Value?.Trim() ?? "SurtlingCore";
+    public static string ShineCostItem => _shineCostItem?.Value?.Trim() ?? "Iron";
+    public static string FxBands => _fxBands?.Value ?? PigmentCost.DefaultFxBands;
 
     public static void Bind(ConfigFile config, ManualLogSource log)
     {
@@ -117,7 +137,25 @@ internal static class ReskinItConfig
         _costAmount = sync.BindSynced(config, Cost, Cost, "CostAmount", 10,
             "How many CostItem each apply costs.", new AcceptableValueRange<int>(1, 9999));
 
-        // lock + permission profile + 10 features + 3 cost
-        sync.FinalizeBinding(log, 1 + permissionEntries + 10 + 3, () => LockSyncedConfig);
+        _costMode = sync.BindSynced(config, Cost, Cost, "CostMode", CostMode.Flat,
+            "Flat: CostAmount x CostItem per apply (needs CostEnabled). Pigments: colors, glow and shine cost the items in DyePigments by band; swaps are free.");
+        _dyePigments = sync.BindSynced(config, Cost, Cost, "DyePigments", "black=Coal,gray=Stone,white=Feathers,red=Raspberry,yellow=Dandelion,green=NeckTail,cyan=GreydwarfEye,blue=Blueberries",
+            "Pigment item per color channel, as channel=Prefab, comma separated. Channels: black, gray, white, red, yellow, green, cyan, blue. " +
+            "Remove a channel to make that color free. Any item prefab works, including modded items. White is paid when the brightness slider is above x1.");
+        _dyeBands = sync.BindSynced(config, Cost, Cost, "DyeBands", PigmentCost.DefaultBands,
+            "How strong a color channel is (0 to 1) decides how many pigment items it costs, as upper:amount bands. " +
+            "Default: up to 0.15 costs 0, up to 0.40 costs 1, up to 0.70 costs 2, up to 1.00 costs 4. Chest and leg armor model colors cost double.");
+        _dyeCostScale = sync.BindSynced(config, Cost, Cost, "DyeCostScale", 1f,
+            "Multiplies every pigment amount (0 = free, 0.5 = half, 2 = double). Rounded up, at least 1 where something is owed.",
+            new AcceptableValueRange<float>(0f, 10f));
+        _glowCostItem = sync.BindSynced(config, Cost, Cost, "GlowCostItem", "SurtlingCore",
+            "Item that pays for the Glow slider (Pigments mode).");
+        _shineCostItem = sync.BindSynced(config, Cost, Cost, "ShineCostItem", "Iron",
+            "Item that pays for the Shine slider (Pigments mode).");
+        _fxBands = sync.BindSynced(config, Cost, Cost, "GlowShineBands", PigmentCost.DefaultFxBands,
+            "Glow and Shine steps (0 to 15) as upper:amount bands. Default: step 0 is free, up to 5 costs 1, up to 10 costs 2, up to 15 costs 4.");
+
+        // lock + permission profile + 10 features + 3 cost + 7 pigment settings
+        sync.FinalizeBinding(log, 1 + permissionEntries + 10 + 3 + 7, () => LockSyncedConfig);
     }
 }

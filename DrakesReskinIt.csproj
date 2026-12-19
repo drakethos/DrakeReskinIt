@@ -82,6 +82,7 @@
     <Compile Include="ReskinItPlugin.cs" />
     <Compile Include="ReskinItConfig.cs" />
     <Compile Include="ReskinCost.cs" />
+    <Compile Include="PigmentCost.cs" />
     <Compile Include="ReskinApply.cs" />
     <Compile Include="Testing\ReskinItTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="Testing\ReloadProbe.cs" Condition="'$(Configuration)' == 'Debug'" />

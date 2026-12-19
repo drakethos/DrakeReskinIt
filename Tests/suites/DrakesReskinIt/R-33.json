@@ -1,0 +1,294 @@
+{
+  "name": "R-33 pigments: a color becomes a bill of items, by bands",
+  "description": "",
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/CostEnabled": "true",
+        "05 - Cost/CostMode": "Pigments"
+      }
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "craft",
+      "prefab": "HelmetLeather"
+    },
+    {
+      "do": "craft",
+      "prefab": "ArmorLeatherChest"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#000000"
+      },
+      "expect": "Coal:4",
+      "label": "black costs coal"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:4",
+      "label": "red costs raspberries"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#0000ff"
+      },
+      "expect": "Blueberries:4",
+      "label": "blue costs blueberries"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ffff00"
+      },
+      "expect": "Dandelion:4",
+      "label": "yellow costs dandelions"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#00ff00"
+      },
+      "expect": "NeckTail:4",
+      "label": "green costs necktails"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#00ffff"
+      },
+      "expect": "GreydwarfEye:4",
+      "label": "cyan costs greydwarf eyes"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#808080"
+      },
+      "expect": "Coal:1,Stone:4",
+      "label": "mid gray costs mostly stone"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff8000"
+      },
+      "expect": "Dandelion:2,Raspberry:2",
+      "label": "orange is red and yellow, half each"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ffcccc"
+      },
+      "expect": "Raspberry:1",
+      "label": "a pale pink is a hint of red: one band up"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ffffff"
+      },
+      "expect": "",
+      "label": "white (no tint) is free"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ffeeee"
+      },
+      "expect": "",
+      "label": "a barely-there tint is under the first band: free"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "iconTint": "#ff0000"
+      },
+      "expect": "Raspberry:4",
+      "label": "icon red costs the same as weapon red"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "ArmorLeatherChest",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:8",
+      "label": "chest armor model color costs double"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "iconTint": "#ff0000",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:8",
+      "label": "icon and model both count"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "glow": 15
+      },
+      "expect": "SurtlingCore:4",
+      "label": "full glow costs surtling cores"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "glow": 5
+      },
+      "expect": "SurtlingCore:1",
+      "label": "a little glow is one band"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "shine": 8
+      },
+      "expect": "Iron:2",
+      "label": "shine costs iron by band"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/DyeCostScale": "0.5"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:2",
+      "label": "scale 0.5 halves it"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/DyeCostScale": "0"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "",
+      "label": "scale 0 is free"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/DyeCostScale": "1",
+        "05 - Cost/DyePigments": "red=Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Wood:4",
+      "label": "the pigment table is config: red can be wood"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#0000ff"
+      },
+      "expect": "",
+      "label": "a channel left out of the table is free"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/DyePigments": "red=Raspberry",
+        "05 - Cost/DyeBands": "0.5:1,1.0:3"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:3",
+      "label": "bands are config too"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/CostMode": "Flat"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "reskin.pigments",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000"
+      },
+      "expect": "Raspberry:3",
+      "label": "the formula itself is mode-free (Flat just does not charge it)"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}

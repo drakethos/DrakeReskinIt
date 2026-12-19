@@ -1,0 +1,117 @@
+{
+  "name": "R-34 pigments: pay all or nothing, swaps are free",
+  "description": "",
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "05 - Cost/CostEnabled": "true",
+        "05 - Cost/CostMode": "Pigments"
+      }
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "give",
+      "prefab": "Coal",
+      "count": 2
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#000000"
+      },
+      "contains": "You need",
+      "label": "not enough coal: refused"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.modelTint",
+      "args": {
+        "prefab": "AxeStone"
+      },
+      "expect": "",
+      "label": "nothing applied"
+    },
+    {
+      "do": "check",
+      "check": "hasItem",
+      "prefab": "Coal",
+      "count": 2,
+      "label": "the coal is still there"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "AxeStone",
+        "icon": "AxeFlint"
+      },
+      "expect": "",
+      "label": "swapping an icon needs no pigment"
+    },
+    {
+      "do": "give",
+      "prefab": "Coal",
+      "count": 2
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#000000"
+      },
+      "expect": "",
+      "label": "four coal: applied"
+    },
+    {
+      "do": "hook",
+      "name": "reskin.modelTint",
+      "args": {
+        "prefab": "AxeStone"
+      },
+      "expect": "#000000",
+      "label": "the black is on"
+    },
+    {
+      "do": "check",
+      "check": "noItem",
+      "prefab": "Coal",
+      "label": "all four coal taken"
+    },
+    {
+      "do": "give",
+      "prefab": "Raspberry",
+      "count": 4
+    },
+    {
+      "do": "hook",
+      "name": "reskin.apply",
+      "args": {
+        "prefab": "AxeStone",
+        "modelTint": "#ff0000",
+        "glow": 15
+      },
+      "contains": "You need",
+      "label": "red needs raspberries (4) and also glow needs cores: nothing taken when one is missing"
+    },
+    {
+      "do": "check",
+      "check": "hasItem",
+      "prefab": "Raspberry",
+      "count": 4,
+      "label": "raspberries untouched"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesReskinIt"
+    }
+  ]
+}
