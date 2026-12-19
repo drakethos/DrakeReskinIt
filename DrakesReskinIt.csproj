@@ -3,7 +3,6 @@
   <PropertyGroup>
     <SolutionDir Condition="'$(SolutionDir)' == '' OR '$(SolutionDir)' == '*Undefined*'">$(MSBuildProjectDirectory)\..\</SolutionDir>
   </PropertyGroup>
-  <Import Project="packages\JotunnLib.2.26.1\build\JotunnLib.props" Condition="Exists('packages\JotunnLib.2.26.1\build\JotunnLib.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -51,8 +50,17 @@
     <Reference Include="assembly_utils">
       <HintPath>$(PublicizedAssembliesPath)\assembly_utils_publicized.dll</HintPath>
     </Reference>
-    <Reference Include="Jotunn, Version=2.26.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\JotunnLib.2.26.1\lib\net462\Jotunn.dll</HintPath>
+    <Reference Include="netstandard">
+      <HintPath>$(CorlibPath)\netstandard.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(CorlibPath)\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(CorlibPath)\UnityEngine.UIModule.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(CorlibPath)\UnityEngine.CoreModule.dll</HintPath>
@@ -89,7 +97,6 @@
     <Compile Include="ReskinPresets.cs" />
     <Compile Include="ReskinFavorites.cs" />
     <Compile Include="ReskinUnlocks.cs" />
-    <Compile Include="UI\ClassicLookPickerPanel.cs" />
     <Compile Include="UI\LookPickerPanel.cs" />
     <Compile Include="UI\ToolkitLookPicker.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -103,7 +110,6 @@
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them. For more information, see http://go.microsoft.com/fwlink/?LinkID=322105.The missing file is {0}.</ErrorText>
     </PropertyGroup>
-    <Error Condition="!Exists('packages\JotunnLib.2.26.1\build\JotunnLib.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\JotunnLib.2.26.1\build\JotunnLib.props'))" />
   </Target>
   <Target Name="PackageMod" AfterTargets="Build" DependsOnTargets="ResolveThunderstorePaths;WriteThunderstoreManifest" Condition="'$(SkipPackageMod)' != 'true'">
     <!-- Gale/r2modman keep folder structure only under plugins/ (patchers/ monomod/ core/ config/): DLL and data live there; manifest.json, icon.png, README.md, CHANGELOG.md stay at the zip root. -->

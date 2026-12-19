@@ -60,9 +60,7 @@ internal static class ReskinItTestHooks
         string Flags(string name)
         {
             var go = ObjectDB.instance?.GetItemPrefab(name);
-            bool jotunn;
-            try { jotunn = Jotunn.Managers.ItemManager.Instance.GetItem(name) != null; } catch { jotunn = false; }
-            return go == null ? "missing" : $"scene={(go.scene.IsValid() ? go.scene.name : "none")} jotunn={jotunn} index={ObjectDB.instance!.m_items.IndexOf(go)}";
+            return go == null ? "missing" : $"scene={(go.scene.IsValid() ? go.scene.name : "none")} index={ObjectDB.instance!.m_items.IndexOf(go)}";
         }
         throw new InvalidOperationException(holder != null
             ? $"'{prefab}' is not in the look catalog: its icon is listed under '{holder.PrefabName}' ({prefab}: {Flags(prefab)}; {holder.PrefabName}: {Flags(holder.PrefabName)})"

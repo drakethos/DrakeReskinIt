@@ -7,19 +7,15 @@ using DrakeModsLibs.Display;
 using DrakeModsLibs.UI;
 using DrakesReskinIt.UI;
 using HarmonyLib;
-using Jotunn;
-using Jotunn.Utils;
 
 namespace DrakesReskinIt;
 
 [BepInPlugin(GUID, ModName, Version)]
-[BepInDependency(Main.ModGuid)]
 [BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.HardDependency)]
 // Equipment / slot UI mods: load after them (same list as RenameIt) so anything of theirs we read exists. Optional, load order only.
 [BepInDependency("shudnal.ExtraSlots", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("Azumatt.AzuExtendedPlayerInventory", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("seneaL.valheim.ui", BepInDependency.DependencyFlags.SoftDependency)]
-[NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
 public partial class ReskinItPlugin : BaseUnityPlugin
 {
     public const string TabId = DrakeTabRegistration.ReskinItTabId;
